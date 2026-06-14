@@ -1,17 +1,54 @@
 from app.extensions import db
 
 
-class Role(db.Model):
-    __tablename__ = "roles"
-
-    id = db.Column(db.Integer, primary_key=True)
-    name = db.Column(db.String(50))
-
-
 class User(db.Model):
     __tablename__ = "users"
 
-    id = db.Column(db.Integer, primary_key=True)
-    email = db.Column(db.String(255), unique=True)
-    password = db.Column(db.String(255))
-    role_id = db.Column(db.Integer, db.ForeignKey("roles.id"))
+    id = db.Column(
+        db.Integer,
+        primary_key=True
+    )
+
+    first_name = db.Column(
+        db.String(100),
+        nullable=False
+    )
+
+    last_name = db.Column(
+        db.String(100),
+        nullable=False
+    )
+
+    middle_name = db.Column(
+        db.String(100)
+    )
+
+    email = db.Column(
+        db.String(255),
+        unique=True,
+        nullable=False
+    )
+
+    password_hash = db.Column(
+        db.Text,
+        nullable=False
+    )
+
+    birth_date = db.Column(
+        db.Date
+    )
+
+    role_id = db.Column(
+        db.Integer,
+        db.ForeignKey("roles.id")
+    )
+
+    created_at = db.Column(
+        db.DateTime,
+        server_default=db.func.now()
+    )
+
+    role = db.relationship(
+        "Role",
+        backref="users"
+    )

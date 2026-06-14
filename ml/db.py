@@ -7,5 +7,4 @@ engine = create_engine(DATABASE_URL, echo=False)
 
 SessionLocal = sessionmaker(bind=engine)
 
-# 🔥 ВОТ ЭТО ТЫ ЗАБЫЛ
 Base = declarative_base()

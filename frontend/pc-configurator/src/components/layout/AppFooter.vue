@@ -2,7 +2,7 @@
   <footer class="footer">
     <div class="container footer-content">
       <div>
-        <h3>PC Configurator</h3>
+        <h3>ПК КОНФИГУРАТОР</h3>
         <p>Подбор и продажа комплектующих для ПК</p>
       </div>
 

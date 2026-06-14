@@ -1,3 +1,6 @@
-frontend/node_modules/
+frontend/pc-configurator/node_modules/
 /.venv
 .env
+uploads/products
+backend/uploads
+parsers/*.xlsx

@@ -1,105 +1,155 @@
 from flask import Blueprint, request, jsonify
-from app.models.user import User
-from app.extensions import db
 
 from flask_jwt_extended import (
     create_access_token,
-    create_refresh_token,
-    jwt_required,
-    get_jwt_identity
+    create_refresh_token
 )
 
-import bcrypt
+from werkzeug.security import (
+    generate_password_hash,
+    check_password_hash
+)
 
-auth_bp = Blueprint("auth", __name__)
+from app.extensions import db
+from app.models.user import User
+from app.models.role import Role
 
 
-# =========================
+auth_bp = Blueprint(
+    "auth",
+    __name__
+)
+
+
+# ====================================
 # REGISTER
-# =========================
+# ====================================
 @auth_bp.route("/register", methods=["POST"])
 def register():
-    data = request.json
 
-    if User.query.filter_by(email=data["email"]).first():
-        return jsonify({"error": "User exists"}), 400
+    data = request.get_json()
 
-    hashed = bcrypt.hashpw(
-        data["password"].encode(),
-        bcrypt.gensalt()
-    ).decode()
+    if not data:
+        return jsonify({
+            "error": "Нет данных"
+        }), 400
+
+    existing_user = User.query.filter_by(
+        email=data.get("email")
+    ).first()
+
+    if existing_user:
+        return jsonify({
+            "error": "Email уже существует"
+        }), 409
+
+    role = Role.query.filter_by(
+        name="user"
+    ).first()
+
+    if not role:
+        role = Role(name="user")
+
+        db.session.add(role)
+        db.session.commit()
 
     user = User(
-        email=data["email"],
-        password=hashed,
-        role_id=1
+        first_name=data.get("first_name"),
+        last_name=data.get("last_name"),
+        middle_name=data.get("middle_name"),
+        email=data.get("email"),
+
+        password_hash=generate_password_hash(
+            data.get("password")
+        ),
+
+        birth_date=data.get("birth_date"),
+
+        role_id=role.id
     )
 
     db.session.add(user)
+
     db.session.commit()
 
-    access = create_access_token(identity=user.id)
-    refresh = create_refresh_token(identity=user.id)
+    access_token = create_access_token(
+        identity=str(user.id)
+    )
+
+    refresh_token = create_refresh_token(
+        identity=str(user.id)
+    )
 
     return jsonify({
-        "access_token": access,
-        "refresh_token": refresh
-    })
+
+        "message": "Пользователь создан",
+
+        "access_token": access_token,
+        "refresh_token": refresh_token,
+
+        "user": {
+            "id": user.id,
+            "email": user.email,
+            "first_name": user.first_name,
+            "last_name": user.last_name,
+        }
+
+    }), 201
 
 
-# =========================
+# ====================================
 # LOGIN
-# =========================
+# ====================================
 @auth_bp.route("/login", methods=["POST"])
 def login():
-    data = request.json
 
-    user = User.query.filter_by(email=data["email"]).first()
+    data = request.get_json()
+
+
+    if not data:
+        return jsonify({
+            "error": "Нет данных"
+        }), 400
+
+    email = data.get("email")
+    password = data.get("password")
+
+    user = User.query.filter_by(
+        email=email
+    ).first()
 
     if not user:
-        return jsonify({"error": "User not found"}), 404
+        return jsonify({
+            "error": "Пользователь не найден"
+        }), 404
 
-    if not bcrypt.checkpw(
-        data["password"].encode(),
-        user.password.encode()
+    if not check_password_hash(
+        user.password_hash,
+        password
     ):
-        return jsonify({"error": "Wrong password"}), 401
+        return jsonify({
+            "error": "Неверный пароль"
+        }), 401
 
-    access = create_access_token(identity=user.id)
-    refresh = create_refresh_token(identity=user.id)
+    access_token = create_access_token(
+        identity=str(user.id)
+    )
+
+    refresh_token = create_refresh_token(
+        identity=str(user.id)
+    )
+
 
     return jsonify({
-        "access_token": access,
-        "refresh_token": refresh
-    })
 
+        "access_token": access_token,
+        "refresh_token": refresh_token,
 
-# =========================
-# REFRESH TOKEN
-# =========================
-@auth_bp.route("/refresh", methods=["POST"])
-@jwt_required(refresh=True)
-def refresh():
-    user_id = get_jwt_identity()
+        "user": {
+            "id": user.id,
+            "email": user.email,
+            "first_name": user.first_name,
+            "last_name": user.last_name,
+        }
 
-    new_access = create_access_token(identity=user_id)
-
-    return jsonify({
-        "access_token": new_access
-    })
-
-
-# =========================
-# PROTECTED ROUTE
-# =========================
-@auth_bp.route("/me")
-@jwt_required()
-def me():
-    user_id = get_jwt_identity()
-    user = User.query.get(user_id)
-
-    return jsonify({
-        "id": user.id,
-        "email": user.email,
-        "role_id": user.role_id
-    })
+    }), 200

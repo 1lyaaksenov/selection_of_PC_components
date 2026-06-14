@@ -1,18 +1,34 @@
 <script setup>
-defineProps({
+import { useCartStore } from "@/stores/cart"
+
+const props = defineProps({
   product: {
     type: Object,
     required: true,
   },
 })
+
+const cartStore = useCartStore()
+
+const addToCart = () => {
+  cartStore.addToCart(props.product)
+}
 </script>
 
 <template>
   <div class="product-card">
-    <img :src="product.image" :alt="product.name" class="product-image" />
+
+    <img
+      :src="product.images?.[0]"
+      :alt="product.name"
+      class="product-image"
+    />
 
     <div class="product-content">
-      <h3>{{ product.name }}</h3>
+
+      <h3>
+        {{ product.name }}
+      </h3>
 
       <p class="product-category">
         {{ product.category }}
@@ -23,13 +39,22 @@ defineProps({
       </p>
 
       <div class="product-bottom">
-        <span class="price">{{ product.price }} ₽</span>
 
-        <button class="buy-btn">
+        <span class="price">
+          {{ product.price }} ₽
+        </span>
+
+        <button
+          class="buy-btn"
+          @click="addToCart"
+        >
           В корзину
         </button>
+
       </div>
+
     </div>
+
   </div>
 </template>
 

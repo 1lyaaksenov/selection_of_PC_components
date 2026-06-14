@@ -1,5 +1,4 @@
 def build_dataset(builds, enricher, db_session):
-
     results = []
 
     for b in builds:

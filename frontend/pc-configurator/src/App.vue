@@ -13,4 +13,12 @@
 <script setup>
 import AppHeader from './components/layout/AppHeader.vue'
 import AppFooter from './components/layout/AppFooter.vue'
+// import { onMounted } from "vue";
+// import { useAuthStore } from "@/stores/auth";
+
+// const authStore = useAuthStore();
+
+// onMounted(() => {
+//   authStore.fetchMe();
+// });
 </script>

@@ -1,0 +1,62 @@
+services:
+
+  db:
+
+    image: postgres:16
+
+    container_name: pc_store_db
+
+    restart: always
+
+    env_file:
+      - .env
+
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+
+    ports:
+      - "5432:5432"
+
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  backend:
+
+    build:
+      context: ./backend
+
+    container_name: pc_store_backend
+
+    restart: always
+
+    env_file:
+      - .env
+
+    depends_on:
+      - db
+
+    ports:
+      - "5000:5000"
+
+    volumes:
+      - ./backend/uploads:/app/uploads
+
+  frontend:
+
+    build:
+      context: ./frontend/pc-configurator
+
+    container_name: pc_store_frontend
+
+    restart: always
+
+    depends_on:
+      - backend
+
+    ports:
+      - "5173:5173"
+
+volumes:
+  postgres_data:

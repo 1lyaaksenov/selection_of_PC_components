@@ -1,48 +1,62 @@
 from app.extensions import db
-
-class Supplier(db.Model):
-    __tablename__ = "suppliers"
-
-    id = db.Column(db.Integer, primary_key=True)
-    name = db.Column(db.String(255))
-
-class Category(db.Model):
-    __tablename__ = "categories"
-
-    id = db.Column(db.Integer, primary_key=True)
-    name = db.Column(db.String(100))
+from sqlalchemy.dialects.postgresql import JSONB
 
 
 class Product(db.Model):
     __tablename__ = "products"
 
-    id = db.Column(db.Integer, primary_key=True)
-    name = db.Column(db.String(255))
-    price = db.Column(db.Float)
-    category_id = db.Column(db.Integer, db.ForeignKey("categories.id"))
+    id = db.Column(
+        db.Integer,
+        primary_key=True
+    )
 
-    specs = db.relationship("ProductSpec", backref="product")
+    name = db.Column(
+        db.String(255),
+        nullable=False
+    )
 
+    description = db.Column(
+        db.Text
+    )
 
-class ProductSpec(db.Model):
-    __tablename__ = "product_specs"
+    price = db.Column(
+        db.Numeric(10, 2),
+        nullable=False
+    )
 
-    id = db.Column(db.Integer, primary_key=True)
-    product_id = db.Column(db.Integer, db.ForeignKey("products.id"))
-    key = db.Column(db.String(100))
-    value = db.Column(db.String(255))
+    specifications = db.Column(
+        JSONB,
+        nullable=True,
+        default=dict
+    )
 
-class Warehouse(db.Model):
-    __tablename__ = "warehouses"
+    images = db.Column(
+        JSONB,
+        nullable=True,
+        default=list
+    )
 
-    id = db.Column(db.Integer, primary_key=True)
-    name = db.Column(db.String(255))
+    category_id = db.Column(
+        db.Integer,
+        db.ForeignKey("categories.id")
+    )
 
+    supplier_id = db.Column(
+        db.Integer,
+        db.ForeignKey("suppliers.id")
+    )
 
-class WarehouseStock(db.Model):
-    __tablename__ = "warehouse_stock"
+    created_at = db.Column(
+        db.DateTime,
+        server_default=db.func.now()
+    )
 
-    id = db.Column(db.Integer, primary_key=True)
-    product_id = db.Column(db.Integer, db.ForeignKey("products.id"))
-    warehouse_id = db.Column(db.Integer, db.ForeignKey("warehouses.id"))
-    quantity = db.Column(db.Integer)
+    category = db.relationship(
+        "Category",
+        backref="products"
+    )
+
+    supplier = db.relationship(
+        "Supplier",
+        backref="products"
+    )
